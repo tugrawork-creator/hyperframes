@@ -97,9 +97,10 @@ export function bytesOverwrittenBy(
   return newestReceipt(absPath, version)?.overwrote;
 }
 
-/** Drops the replaced bytes a claim has used, so a later claim can't walk back through them. */
-export function forgetOverwrittenBytes(absPath: string): void {
-  for (const receipt of receipts.get(absPath) ?? []) delete receipt.overwrote;
+/** Drops the replaced bytes a claim walked through, so a later claim can't walk back through them. */
+export function forgetOverwrittenBytes(absPath: string, versions: ReadonlySet<string>): void {
+  for (const receipt of receipts.get(absPath) ?? [])
+    if (versions.has(receipt.version)) delete receipt.overwrote;
 }
 
 function newestReceipt(absPath: string, expectedVersion: string): StoredReceipt | undefined {
